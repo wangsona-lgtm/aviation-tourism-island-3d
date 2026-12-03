@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { FLOWS, ISLANDS, MACRO_DATA } from './data.js';
-import { createEnvironment } from './environment.js';
-import { axialToWorld, createWorld } from './world.js';
-import { createSimulation } from './simulation.js';
-import { createAudioController } from './audio.js';
+import { FLOWS, ISLANDS, MACRO_DATA } from './data.js?v=20261203e';
+import { createEnvironment } from './environment.js?v=20261203e';
+import { axialToWorld, createWorld } from './world.js?v=20261203e';
+import { createSimulation } from './simulation.js?v=20261203e';
+import { createAudioController } from './audio.js?v=20261203e';
 
 const stageEl = document.getElementById('stage');
 const canvasEl = document.getElementById('webgl-canvas');
