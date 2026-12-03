@@ -89,19 +89,58 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   const rimMat = stdMat('#f6efe6', { roughness: 0.72 });
   const woodMat = stdMat('#a9744f', { roughness: 0.82 });
   const metalMat = stdMat('#cbd5e1', { roughness: 0.35, metalness: 0.45 });
-  const trunkMat = stdMat('#7a5640', { roughness: 0.9 });
-  const leafMatA = stdMat('#69a358', { roughness: 0.8 });
-  const leafMatB = stdMat('#82b866', { roughness: 0.8 });
+  const trunkMat = stdMat('#5c3d2e', { roughness: 0.9 });
+  const leafMatA = stdMat('#14532d', { roughness: 0.78 });
+  const leafMatB = stdMat('#166534', { roughness: 0.78 });
+  const leafMatC = stdMat('#1b5e3c', { roughness: 0.76 });
+
+  function makeStylizedTree(variant) {
+    const tree = new THREE.Group();
+    if (variant === 0) {
+      // 蓬鬆多球闊葉樹（深森林綠）
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.048, 0.30, 6), trunkMat);
+      trunk.position.y = 0.15;
+      const puffMain = new THREE.Mesh(new THREE.IcosahedronGeometry(0.21, 1), leafMatA);
+      puffMain.position.set(0, 0.42, 0);
+      puffMain.scale.set(1.08, 0.92, 1.08);
+      const puffL = new THREE.Mesh(new THREE.IcosahedronGeometry(0.145, 1), leafMatB);
+      puffL.position.set(-0.12, 0.35, 0.06);
+      const puffR = new THREE.Mesh(new THREE.IcosahedronGeometry(0.135, 1), leafMatC);
+      puffR.position.set(0.12, 0.36, -0.05);
+      tree.add(trunk, puffMain, puffL, puffR);
+    } else if (variant === 1) {
+      // 三層疊翠深綠松柏樹
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.24, 6), trunkMat);
+      trunk.position.y = 0.12;
+      const t1 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.26, 7), leafMatA);
+      t1.position.y = 0.32;
+      const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.24, 7), leafMatB);
+      t2.position.y = 0.48;
+      const t3 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 7), leafMatC);
+      t3.position.y = 0.63;
+      tree.add(trunk, t1, t2, t3);
+    } else {
+      // 雙球圓頂景觀喬木（深墨綠）
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.046, 0.32, 6), trunkMat);
+      trunk.position.y = 0.16;
+      const lower = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), leafMatA);
+      lower.position.set(0, 0.38, 0);
+      lower.scale.set(1.15, 0.85, 1.15);
+      const upper = new THREE.Mesh(new THREE.DodecahedronGeometry(0.135, 0), leafMatB);
+      upper.position.set(0.02, 0.56, 0);
+      tree.add(trunk, lower, upper);
+    }
+    return tree;
+  }
 
   function addDecor(grp, idx) {
     const spots = [[-1.18, -0.78], [1.18, -0.72], [-1.12, 0.84]];
     spots.forEach(([tx, tz], k) => {
       if ((idx + k) % 2 === 0) {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.26, 5), trunkMat);
-        trunk.position.set(tx, 0.34, tz);
-        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.48, 6), k % 2 === 0 ? leafMatA : leafMatB);
-        crown.position.set(tx, 0.62, tz);
-        grp.add(trunk, crown);
+        const tree = makeStylizedTree((idx + k) % 3);
+        tree.position.set(tx, 0.22, tz);
+        tree.rotation.y = ((idx * 1.7 + k * 2.1) % (Math.PI * 2));
+        grp.add(tree);
       } else {
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.46, 5), stdMat('#4a4e57', { metalness: 0.4 }));
         pole.position.set(tx, 0.44, tz);

@@ -130,10 +130,11 @@ export function createEnvironment(scene, renderer) {
     [18.5, -16.5, 1.4]
   ];
   const sandMat = new THREE.MeshStandardMaterial({ color: '#e6d8be', roughness: 0.88, flatShading: true });
-  const hillMat = new THREE.MeshStandardMaterial({ color: '#9ac684', roughness: 0.85, flatShading: true });
+  const hillMat = new THREE.MeshStandardMaterial({ color: '#2d6a4f', roughness: 0.85, flatShading: true });
   const whiteMat = new THREE.MeshStandardMaterial({ color: '#f9f6f0', roughness: 0.5, flatShading: true });
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#8a624a', roughness: 0.9 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: '#6ea65e', roughness: 0.8, flatShading: true });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c3d2e', roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: '#14532d', roughness: 0.78, flatShading: true });
+  const leafMatAlt = new THREE.MeshStandardMaterial({ color: '#166534', roughness: 0.78, flatShading: true });
 
   isletPositions.forEach(([x, z, scale], idx) => {
     const grp = new THREE.Group();
@@ -168,12 +169,19 @@ export function createEnvironment(scene, renderer) {
       grp.add(rotor);
       animatedTurbines.push(rotor);
     } else {
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.4, 5), trunkMat);
-      trunk.position.y = 0.5;
-      const crown = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.75, 6), leafMat);
-      crown.position.y = 0.95;
-      crown.castShadow = true;
-      grp.add(trunk, crown);
+      // 深綠蓬鬆闊葉雙樹叢
+      [[0, 0, 1.0], [0.42, 0.24, 0.72]].forEach(([ox, oz, sc], ti) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.045 * sc, 0.065 * sc, 0.42 * sc, 6), trunkMat);
+        trunk.position.set(ox, 0.34 + 0.21 * sc, oz);
+        const puffA = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32 * sc, 1), ti === 0 ? leafMat : leafMatAlt);
+        puffA.position.set(ox, 0.34 + 0.56 * sc, oz);
+        puffA.scale.set(1.12, 0.92, 1.12);
+        puffA.castShadow = true;
+        const puffB = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22 * sc, 1), ti === 0 ? leafMatAlt : leafMat);
+        puffB.position.set(ox - 0.18 * sc, 0.34 + 0.46 * sc, oz + 0.10 * sc);
+        puffB.castShadow = true;
+        grp.add(trunk, puffA, puffB);
+      });
     }
     scene.add(grp);
   });
