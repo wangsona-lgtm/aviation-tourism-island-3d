@@ -932,6 +932,36 @@ body[data-theme="night"] .list-row.active {
   flex-shrink: 0;
 }
 
+.quick-btn-cta {
+  background: linear-gradient(135deg, #f97316, #ea580c) !important;
+  color: #ffffff !important;
+  border-color: rgba(234, 88, 12, 0.6) !important;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.34);
+}
+
+.quick-btn-cta:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.dashboard-deep-btn {
+  text-decoration: none;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.dashboard-deep-btn:hover {
+  opacity: 0.9;
+}
+
 .empty-state {
   padding: 28px 12px;
   text-align: center;

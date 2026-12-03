@@ -590,6 +590,11 @@ function selectIsland(id) {
     new THREE.Vector3(center.x, 0.35, center.z)
   );
 
+  const deepBtn = document.getElementById('btn-open-dashboard');
+  if (deepBtn) {
+    deepBtn.href = `./dashboard.html?island=${encodeURIComponent(isl.id)}`;
+  }
+
   document.getElementById('detail-eyebrow').textContent = `${isl.category} · ${isl.ticker}`;
   document.getElementById('detail-title').textContent = isl.name;
   document.getElementById('detail-subtitle').textContent = `${isl.district} · ${isl.subtitle}`;
@@ -931,6 +936,12 @@ canvasEl.addEventListener('pointerup', (e) => {
 });
 
 renderSidebar();
+
+// Support deep link from dashboard.html (?island=eva_air)
+const urlIsland = new URLSearchParams(window.location.search).get('island');
+if (urlIsland && islandMap.has(urlIsland)) {
+  setTimeout(() => selectIsland(urlIsland), 450);
+}
 
 const clock = new THREE.Clock();
 let simElapsed = 0;

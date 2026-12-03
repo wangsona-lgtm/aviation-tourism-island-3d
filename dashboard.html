@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>航空 × 觀光旅遊產業鏈深度旗艦儀表板 | AERO &amp; TRAVEL ANALYTICS</title>
+  <link rel="stylesheet" href="./dashboard.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div class="brand-badge" aria-hidden="true">✈️</div>
+        <div>
+          <div class="brand-title">
+            航空 × 觀光旅遊分析 <span class="flagship-tag">深度旗艦版</span>
+          </div>
+          <div class="brand-sub">同業比較矩陣・剪刀差與匯率 KPI・三大護城河・旅遊客數與 2025 財報實證</div>
+        </div>
+      </div>
+
+      <div class="topbar-tools">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="global-search"
+            class="search-input"
+            placeholder="搜尋代號或公司 (如 2618 / 雄獅 / 晶華)…"
+            autocomplete="off"
+          />
+          <div id="search-dropdown" class="search-dropdown" role="listbox"></div>
+        </div>
+        <a href="./index.html" class="cta-3d" title="回到 3D 六角浮島地圖">
+          <span>🏝️</span><span>3D 六角浮島地圖</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Focus Stock & Macro Context Strip -->
+    <section class="hero-card" aria-label="焦點個股財務快照與市場總覽">
+      <div class="hero-top">
+        <div>
+          <div class="hero-stock-head">
+            <h1 class="hero-stock-name" id="hero-name">長榮航空</h1>
+            <span class="hero-stock-code" id="hero-code">2618</span>
+            <span class="pill-tag" id="hero-sector">航空運輸與貨運</span>
+          </div>
+          <div class="hero-stock-tag" id="hero-tag">北美轉機王 · SKYTRAX 五星 · 客貨雙引擎</div>
+        </div>
+
+        <div class="hero-controls">
+          <select id="sector-filter" class="select-pill" aria-label="篩選產業次族群"></select>
+          <select id="stock-selector" class="select-pill" aria-label="切換分析標的"></select>
+          <a id="btn-jump-3d" href="./index.html" class="chip-btn">🗺️ 在 3D 浮島查看</a>
+        </div>
+      </div>
+
+      <div class="hero-kpis" id="hero-kpis"></div>
+
+      <div class="market-strip" id="market-strip">
+        <div class="strip-item">
+          <span>USD/TWD 匯率</span>
+          <span class="strip-mono">32.65</span>
+          <span class="strip-pill">航空油料 / 租機成本變數</span>
+        </div>
+        <div class="strip-item">
+          <span>JPY/TWD 匯率</span>
+          <span class="strip-mono">0.214</span>
+          <span class="strip-pill">日圓偏弱 ➔ 赴日出境旺 / 國旅承壓</span>
+        </div>
+        <div class="strip-item">
+          <span>2025 觀光出入境</span>
+          <span class="strip-mono">來台 857 萬 vs 出國 1,894 萬</span>
+          <span class="strip-pill" style="background:rgba(225,29,72,0.28); color:#fda4af;">逆差約 NT$7,010 億</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="nav-tabs" role="tablist" aria-label="深度分析功能頁籤">
+      <button type="button" class="nav-tab active" data-tab="matrix">🎯 同業比較矩陣</button>
+      <button type="button" class="nav-tab" data-tab="scissors">✂️ 剪刀差與匯率 KPI</button>
+      <button type="button" class="nav-tab" data-tab="moats">🛡️ 三大護城河與影響因子</button>
+      <button type="button" class="nav-tab" data-tab="tourism">✈️ 旅遊客數與焦點新聞</button>
+      <button type="button" class="nav-tab" data-tab="financials">💹 22 檔財報與現金流速查</button>
+      <button type="button" class="nav-tab" data-tab="all">📋 全部展開總覽</button>
+    </nav>
+
+    <!-- ==================== TAB 1: 同業比較矩陣 ==================== -->
+    <section id="sec-matrix" class="module-section">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">PEER COMPARISON MATRIX</div>
+            <h2 class="panel-title">同業比較矩陣：五力雷達・累計報酬・估值四象限・同賽道排名</h2>
+            <p class="panel-sub">點擊任一個股或四象限節點，全站所有圖表與指標將即時切換至該標的。</p>
+          </div>
+        </div>
+
+        <div class="subtab-bar" role="tablist" aria-label="同業比較子頁籤">
+          <button type="button" class="subtab-btn active" data-subtab="radar">🕸️ 次族群五力雷達 &amp; 排名表</button>
+          <button type="button" class="subtab-btn" data-subtab="returns">📈 多檔累計報酬走勢</button>
+          <button type="button" class="subtab-btn" data-subtab="quadrant">💠 全產業估值四象限</button>
+        </div>
+
+        <!-- Subtab A: 5-Force Radar + Peer Ranking Table -->
+        <div id="sub-radar">
+          <div class="radar-layout">
+            <div class="chart-box">
+              <div style="font-size:12.5px; font-weight:800; margin-bottom:6px;" id="radar-caption">次族群五力雷達 (0–100 正規化百分位)</div>
+              <div id="radar-svg-wrap" style="width:100%; display:flex; justify-content:center;"></div>
+              <div style="display:flex; gap:14px; font-size:11.5px; margin-top:6px; color:var(--muted);">
+                <span><span class="color-dot" style="background:#0284c7"></span> 焦點個股</span>
+                <span><span class="color-dot" style="background:#94a3b8"></span> 同賽道平均</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="dark-diagnosis" id="radar-diagnosis"></div>
+              <div style="font-size:13px; font-weight:800; margin-bottom:8px;" id="rank-table-title">同賽道綜合競爭力排名表</div>
+              <div class="table-wrap" id="peer-rank-table"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab B: Multi-Stock Cumulative Return Curve -->
+        <div id="sub-returns" style="display:none;">
+          <div class="combo-bar" id="preset-combos"></div>
+          <div class="combo-bar">
+            <select id="add-compare-select" class="select-pill" aria-label="加入比較個股"></select>
+            <button type="button" id="btn-add-compare" class="chip-btn active">+ 加入比較 (最多 4 檔)</button>
+            <div style="margin-left:auto; display:flex; gap:6px;" id="range-pills">
+              <button type="button" class="chip-btn" data-months="3">近 3 個月</button>
+              <button type="button" class="chip-btn" data-months="6">近 6 個月</button>
+              <button type="button" class="chip-btn active" data-months="12">近 1 年</button>
+            </div>
+          </div>
+          <div class="combo-bar" id="active-compare-chips"></div>
+          <div class="chart-box" style="align-items:stretch;">
+            <div id="returns-svg-wrap" style="width:100%;"></div>
+          </div>
+          <div class="grid-4" id="returns-summary-cards" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Subtab C: Full Industry Valuation 4-Quadrant Scatter -->
+        <div id="sub-quadrant" style="display:none;">
+          <div class="combo-bar">
+            <span style="font-size:12.5px; font-weight:700; color:var(--muted);">切換 Y 軸指標：</span>
+            <button type="button" class="chip-btn active" data-yaxis="yield">預估殖利率 (%)</button>
+            <button type="button" class="chip-btn" data-yaxis="roe">ROE 股東權益報酬率 (%)</button>
+            <button type="button" class="chip-btn" data-yaxis="grossMargin">營業毛利率 (%)</button>
+          </div>
+          <div class="chart-box" style="align-items:stretch;">
+            <div id="quadrant-svg-wrap" style="width:100%;"></div>
+          </div>
+          <div class="quad-legend" id="quad-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 剪刀差與匯率 KPI ==================== -->
+    <section id="sec-scissors" class="module-section hidden">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">COST SCISSORS · FX SENSITIVITY · CASH FLOW QUALITY</div>
+            <h2 class="panel-title">剪刀差與匯率 KPI：原料傳導時間差・雙匯率敏感度・現金流品質</h2>
+            <p class="panel-sub">結合 Koopmans &amp; Lieshout (2016) 成本轉嫁實證、Song &amp; Li (2008) 匯率需求模型與個股現金流體質。</p>
+          </div>
+        </div>
+
+        <div class="grid-2" id="scissors-cards"></div>
+
+        <!-- Interactive Fuel & FX Sensitivity Simulator -->
+        <div class="slider-sim">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:11px; color:#38bdf8; font-weight:700;">INTERACTIVE SENSITIVITY SIMULATOR</div>
+              <div style="font-size:15px; font-weight:800; margin-top:2px;">互動試算：航油價格 × USD/TWD × JPY/TWD 對 <span id="sim-stock-name">長榮航空</span> 的綜合傳導影響</div>
+            </div>
+            <button type="button" id="btn-reset-sim" class="chip-btn" style="font-size:11.5px;">↺ 重置基準情境</button>
+          </div>
+
+          <div class="slider-grid">
+            <div class="slider-item">
+              <label for="sl-fuel"><span>新加坡航油變動 (USD/桶)</span><strong id="val-fuel">0 美元</strong></label>
+              <input type="range" id="sl-fuel" min="-20" max="20" step="2" value="0" />
+            </div>
+            <div class="slider-item">
+              <label for="sl-usd"><span>USD/TWD 匯率變動</span><strong id="val-usd">32.65</strong></label>
+              <input type="range" id="sl-usd" min="30.0" max="34.5" step="0.1" value="32.65" />
+            </div>
+            <div class="slider-item">
+              <label for="sl-jpy"><span>JPY/TWD 匯率變動</span><strong id="val-jpy">0.214</strong></label>
+              <input type="range" id="sl-jpy" min="0.190" max="0.250" step="0.002" value="0.214" />
+            </div>
+          </div>
+
+          <div class="sim-result" id="sim-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 三大護城河與股價影響因子 ==================== -->
+    <section id="sec-moats" class="module-section hidden">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">THREE CORE MOAT INDICATORS</div>
+            <h2 class="panel-title">三大護城河指標：<span id="moat-stock-title">長榮航空 (2618)</span></h2>
+            <p class="panel-sub">隨焦點個股自動切換，拆解長期超額報酬與抗景氣循環的核心壁壘。</p>
+          </div>
+        </div>
+        <div class="grid-3" id="moats-grid"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">STOCK PRICE DRIVERS &amp; MACRO SHOCKS</div>
+            <h2 class="panel-title">六大股價變動影響因子（油價・匯率・交機・地緣・逆差・疫情）</h2>
+            <p class="panel-sub">整合航空經濟學實證研究，掌握左右航旅類股估值的六大核心驅動與風險開關。</p>
+          </div>
+        </div>
+        <div class="grid-3" id="drivers-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 旅遊客數與焦點新聞 ==================== -->
+    <section id="sec-tourism" class="module-section hidden">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">TAIWAN TOURISM ARRIVALS &amp; DEPARTURES · 2019–2030</div>
+            <h2 class="panel-title">台灣旅遊客數趨勢：來台旅客 vs 國人出國人次＆桃機／高鐵運量</h2>
+            <p class="panel-sub">資料來源：中華民國交通部觀光署官方統計、桃園國際機場公司、台灣高鐵 2025 年報。</p>
+          </div>
+        </div>
+
+        <div class="grid-4" id="tourism-kpis"></div>
+
+        <div class="chart-box" style="margin-top:14px; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13px;">歷年來台旅客 vs 國人出國人次對比（單位：萬人次）</strong>
+            <div style="display:flex; gap:14px; font-size:11.5px; color:var(--muted);">
+              <span><span class="color-dot" style="background:#0284c7"></span> 來台旅客人次</span>
+              <span><span class="color-dot" style="background:#dc2626"></span> 國人出國人次</span>
+              <span><span class="color-dot" style="background:#d97706"></span> 2030 來台政策目標</span>
+            </div>
+          </div>
+          <div id="tourism-svg-wrap" style="width:100%;"></div>
+        </div>
+
+        <div class="dark-diagnosis" style="margin-top:14px; margin-bottom:0;">
+          <h4>📊 「出境旺、入境弱」對航空與觀光個股的實質傳導</h4>
+          <p id="tourism-deficit-text"></p>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">AVIATION &amp; TOURISM FOCUS NEWS</div>
+            <h2 class="panel-title">航空 × 觀光旅遊焦點新聞與受惠標的連動</h2>
+            <p class="panel-sub">點擊新聞下方股票標籤即可立即切換焦點個股進行深度檢視。</p>
+          </div>
+        </div>
+        <div class="grid-2" id="news-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 22 檔財報速查表 ==================== -->
+    <section id="sec-financials" class="module-section hidden">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">FULL FINANCIAL SCREENER · 2025 AUDITED / REPORTED</div>
+            <h2 class="panel-title">22 檔航空與觀光指標股財報・現金流・資料來源速查表</h2>
+            <p class="panel-sub">支援多維度排序；點擊任一列即可切換全站焦點標的。</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="sort-pills">
+            <button type="button" class="chip-btn active" data-sort="code">依代號 ⬆</button>
+            <button type="button" class="chip-btn" data-sort="yield">依殖利率 ⬇</button>
+            <button type="button" class="chip-btn" data-sort="roe">依 ROE ⬇</button>
+            <button type="button" class="chip-btn" data-sort="grossMargin">依毛利率 ⬇</button>
+            <button type="button" class="chip-btn" data-sort="pe">依低本益比 ⬆</button>
+            <button type="button" class="chip-btn" data-sort="ocfToNetIncome">依 OCF/淨利 ⬇</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="full-screener-table"></div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      資料來源：公開資訊觀測站 (MOPS) 2025／2024 合併財務報告、SEC Form 10-K／20-F、Airbus IFRS 年報、中華民國交通部觀光署統計資料庫、桃園國際機場公司。<br />
+      本平台供產業研究、財報視覺化與學術教學參考，累計走勢與估值比率為區間參考值，不構成任何投資買賣建議。
+    </p>
+  </main>
+
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>
