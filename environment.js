@@ -201,26 +201,64 @@ export function createEnvironment(scene, renderer) {
     animatedShips.push({ mesh: ship, radius, phase, speed: 0.028 + i * 0.006 });
   }
 
-  // 3 Animated Low-Poly Commercial Airliners cruising gracefully in the sky!
-  const tailColors = ['#1f8a5b', '#e87c24', '#b58d3d']; // EVA Green, Tigerair Orange, Starlux Gold
-  for (let i = 0; i < 3; i++) {
-    const plane = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.72, 6, 12), cruiseWhite);
-    body.rotation.x = Math.PI / 2;
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.03, 0.24), cruiseWhite);
-    wing.position.set(0, -0.02, 0.04);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.18), new THREE.MeshStandardMaterial({ color: tailColors[i], roughness: 0.4 }));
-    tail.position.set(0, 0.14, -0.34);
-    const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.12), cruiseWhite);
-    hStab.position.set(0, 0.04, -0.34);
-    plane.add(body, wing, tail, hStab);
+  // 4 Animated Commercial Airliners with Distinct Iconic Airline Liveries!
+  const skyLiveries = [
+    // 長榮航空 EVA Air：翡翠綠機身翼面＋鮮橘腰帶＋翠綠大尾翼
+    { name: 'EVA', fuselage: '#f4fbf7', belly: '#15803d', wing: '#16a34a', stripe: '#f97316', tail: '#15803d', engine: '#166534' },
+    // 中華航空 China Airlines：梅花粉紫尾翼＋天青藍機翼＋桃粉腰帶
+    { name: 'CAL', fuselage: '#fdf7fb', belly: '#3b82f6', wing: '#6366f1', stripe: '#ec4899', tail: '#d946ef', engine: '#db2777' },
+    // 台灣虎航 Tigerair：亮橘金黃機翼與機尾＋曜黑虎紋機身帶
+    { name: 'TIGER', fuselage: '#fef08a', belly: '#f97316', wing: '#fb923c', stripe: '#1e293b', tail: '#ea580c', engine: '#1e293b' },
+    // 星宇航空 STARLUX：香檳金機翼與尾翼＋曜石深灰機腹
+    { name: 'STARLUX', fuselage: '#faf6ee', belly: '#1e293b', wing: '#d4a029', stripe: '#b58d3d', tail: '#d4a029', engine: '#334155' }
+  ];
+  const cockpitMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.15, metalness: 0.4 });
 
-    const radius = 10.5 + i * 3.4;
-    const altitude = 6.2 + i * 0.9;
-    const phase = i * 2.15;
+  skyLiveries.forEach((liv, i) => {
+    const plane = new THREE.Group();
+    const matFuse = new THREE.MeshStandardMaterial({ color: liv.fuselage, roughness: 0.35 });
+    const matBelly = new THREE.MeshStandardMaterial({ color: liv.belly, roughness: 0.38 });
+    const matWing = new THREE.MeshStandardMaterial({ color: liv.wing, roughness: 0.38 });
+    const matStripe = new THREE.MeshStandardMaterial({ color: liv.stripe, roughness: 0.35 });
+    const matTail = new THREE.MeshStandardMaterial({ color: liv.tail, roughness: 0.35 });
+    const matEng = new THREE.MeshStandardMaterial({ color: liv.engine, roughness: 0.4, metalness: 0.2 });
+
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.86, 6, 12), matFuse);
+    body.rotation.x = Math.PI / 2;
+    const belly = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.10, 0.78), matBelly);
+    belly.position.set(0, -0.06, -0.02);
+    const cheatline = new THREE.Mesh(new THREE.BoxGeometry(0.275, 0.055, 0.76), matStripe);
+    cheatline.position.set(0, 0.01, -0.02);
+    const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.14), cockpitMat);
+    cockpit.position.set(0, 0.06, 0.36);
+
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 0.30), matWing);
+    wing.position.set(0, -0.02, 0.04);
+    const wingletL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.14, 0.14), matStripe);
+    wingletL.position.set(-0.67, 0.05, 0.02);
+    const wingletR = wingletL.clone();
+    wingletR.position.x = 0.67;
+
+    const engL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 8), matEng);
+    engL.rotation.x = Math.PI / 2;
+    engL.position.set(-0.32, -0.07, 0.10);
+    const engR = engL.clone();
+    engR.position.x = 0.32;
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.24), matTail);
+    tail.position.set(0, 0.19, -0.38);
+    const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.03, 0.15), matWing);
+    hStab.position.set(0, 0.04, -0.38);
+
+    plane.add(body, belly, cheatline, cockpit, wing, wingletL, wingletR, engL, engR, tail, hStab);
+    plane.scale.setScalar(1.22);
+
+    const radius = 8.4 + i * 2.45;
+    const altitude = 4.6 + i * 0.65;
+    const phase = i * 1.58;
     scene.add(plane);
-    animatedPlanes.push({ mesh: plane, radius, altitude, phase, speed: 0.14 + i * 0.025 });
-  }
+    animatedPlanes.push({ mesh: plane, radius, altitude, phase, speed: 0.13 + i * 0.022 });
+  });
 
   // Drifting Low-Poly Clouds
   const cloudPuffGeo = new THREE.IcosahedronGeometry(1, 1);
@@ -326,8 +364,8 @@ export function createEnvironment(scene, renderer) {
 
     for (const p of animatedPlanes) {
       const a = p.phase + simElapsed * p.speed;
-      const nx = Math.cos(a) * p.radius;
-      const nz = Math.sin(a) * p.radius + 1.5;
+      const nx = Math.cos(a) * p.radius + 1.6;
+      const nz = Math.sin(a) * p.radius + 2.2;
       p.mesh.position.set(nx, p.altitude + Math.sin(simElapsed * 1.4 + p.phase) * 0.18, nz);
       p.mesh.rotation.y = -a;
       p.mesh.rotation.z = -0.18; // gentle realistic bank angle into the turn

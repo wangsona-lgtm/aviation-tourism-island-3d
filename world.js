@@ -121,18 +121,50 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     }
   }
 
-  function makeMiniJet(tailColor, fuselageColor = '#fffaf2', scale = 1.0) {
+  function makeMiniJet(livery, scale = 1.0) {
+    const cfg =
+      typeof livery === 'string'
+        ? { fuselage: '#fffaf2', belly: livery, wing: livery, stripe: livery, tail: livery, engine: '#334155' }
+        : livery;
     const jet = new THREE.Group();
     jet.scale.setScalar(scale);
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.72, 6, 12), stdMat(fuselageColor, { roughness: 0.35 }));
+
+    const matFuse = stdMat(cfg.fuselage || '#fffaf2', { roughness: 0.35 });
+    const matBelly = stdMat(cfg.belly || cfg.tail, { roughness: 0.38 });
+    const matWing = stdMat(cfg.wing || cfg.tail, { roughness: 0.38 });
+    const matStripe = stdMat(cfg.stripe || cfg.tail, { roughness: 0.35 });
+    const matTail = stdMat(cfg.tail, { roughness: 0.38 });
+    const matEng = stdMat(cfg.engine || '#334155', { roughness: 0.4, metalness: 0.25 });
+    const matCockpit = stdMat('#0f172a', { roughness: 0.15, metalness: 0.4 });
+
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.76, 6, 12), matFuse);
     body.rotation.z = Math.PI / 2;
-    const wings = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.96), stdMat('#e2e8f0', { roughness: 0.4 }));
+    const belly = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.09, 0.22), matBelly);
+    belly.position.set(-0.02, -0.055, 0);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.05, 0.245), matStripe);
+    stripe.position.set(-0.02, 0.015, 0);
+    const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.14), matCockpit);
+    cockpit.position.set(0.32, 0.055, 0);
+
+    const wings = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 1.06), matWing);
     wings.position.set(0.02, -0.02, 0);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.28, 0.045), stdMat(tailColor, { roughness: 0.42 }));
-    tail.position.set(-0.38, 0.14, 0);
-    const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 0.36), stdMat('#e2e8f0'));
-    hStab.position.set(-0.38, 0.02, 0);
-    jet.add(body, wings, tail, hStab);
+    const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.035), matStripe);
+    tipL.position.set(0.0, 0.04, -0.52);
+    const tipR = tipL.clone();
+    tipR.position.z = 0.52;
+
+    const engL = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.18, 8), matEng);
+    engL.rotation.z = Math.PI / 2;
+    engL.position.set(0.08, -0.065, -0.26);
+    const engR = engL.clone();
+    engR.position.z = 0.26;
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 0.06), matTail);
+    tail.position.set(-0.38, 0.17, 0);
+    const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.44), matWing);
+    hStab.position.set(-0.38, 0.03, 0);
+
+    jet.add(body, belly, stripe, cockpit, wings, tipL, tipR, engL, engR, tail, hStab);
     return jet;
   }
 
@@ -151,8 +183,11 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         hangar.position.set(0, 0.24, -0.34);
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.12, 0.14), accent);
         stripe.position.set(0, 0.86, -0.02);
-        const jet = makeMiniJet('#3b69b8', '#ffffff', 0.95);
-        jet.position.set(0, 0.40, 0.54);
+        const jet = makeMiniJet(
+          { fuselage: '#f0f7ff', belly: '#1d4ed8', wing: '#2563eb', stripe: '#38bdf8', tail: '#1e3a8a', engine: '#1e40af' },
+          0.98
+        );
+        jet.position.set(0, 0.42, 0.54);
         grp.add(hangar, stripe, jet);
         break;
       }
@@ -213,7 +248,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         roof.position.set(0, 1.22, -0.14);
         const bayDoor = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.68, 0.05), dark);
         bayDoor.position.set(0, 0.56, 0.35);
-        const tailPeek = makeMiniJet('#1f8a5b', '#fffaf2', 0.82);
+        const tailPeek = makeMiniJet(
+          { fuselage: '#ecfeff', belly: '#0f766e', wing: '#14b8a6', stripe: '#f59e0b', tail: '#0d9488', engine: '#115e59' },
+          0.86
+        );
         tailPeek.rotation.y = Math.PI / 2;
         tailPeek.position.set(0, 0.44, 0.68);
         grp.add(bldg, roof, bayDoor, tailPeek);
@@ -227,7 +265,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         const gBar = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.14, 0.78), accent);
         gBar.position.set(0, 1.08, -0.30);
         addWindowBands(grp, 1.32, 0.74, 0.58, 1, 0.2, 0, -0.30, false);
-        const jet = makeMiniJet('#1f8a5b', '#ffffff', 1.05);
+        const jet = makeMiniJet(
+          { fuselage: '#f4fbf7', belly: '#15803d', wing: '#16a34a', stripe: '#f97316', tail: '#15803d', engine: '#166534' },
+          1.08
+        );
         jet.position.set(0, 0.44, 0.48);
         grp.add(term, gBar, jet);
         break;
@@ -240,7 +281,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         const band = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.14, 0.82), accent);
         band.position.set(0, 1.04, -0.28);
         addWindowBands(grp, 1.36, 0.78, 0.56, 1, 0.2, 0, -0.28, true);
-        const jet = makeMiniJet('#c05689', '#ffffff', 1.0);
+        const jet = makeMiniJet(
+          { fuselage: '#fdf7fb', belly: '#3b82f6', wing: '#6366f1', stripe: '#ec4899', tail: '#d946ef', engine: '#db2777' },
+          1.05
+        );
         jet.position.set(0, 0.44, 0.50);
         grp.add(cargoHall, band, jet);
         break;
@@ -254,7 +298,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         oBand.position.set(0, 1.02, -0.34);
         const stripeBlk = new THREE.Mesh(new THREE.BoxGeometry(1.23, 0.06, 0.71), dark);
         stripeBlk.position.set(0, 0.90, -0.34);
-        const jet = makeMiniJet('#f97316', '#fffaf2', 0.96);
+        const jet = makeMiniJet(
+          { fuselage: '#fef08a', belly: '#f97316', wing: '#fb923c', stripe: '#1e293b', tail: '#ea580c', engine: '#1e293b' },
+          1.02
+        );
         jet.position.set(0, 0.44, 0.46);
         grp.add(gate, oBand, stripeBlk, jet);
         break;
@@ -267,7 +314,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         addWindowBands(grp, 1.34, 0.76, 0.56, 2, 0.26, 0, -0.28, false);
         const gCrown = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.12, 0.80), gold);
         gCrown.position.set(0, 1.20, -0.28);
-        const jet = makeMiniJet('#d4a74a', '#f7f3eb', 1.02);
+        const jet = makeMiniJet(
+          { fuselage: '#faf6ee', belly: '#1e293b', wing: '#d4a029', stripe: '#b58d3d', tail: '#d4a029', engine: '#334155' },
+          1.06
+        );
         jet.position.set(0, 0.44, 0.50);
         grp.add(hq, gCrown, jet);
         break;
