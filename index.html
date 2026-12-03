@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVIATION &amp; TOURISM ISLANDS. 全球與台灣航空 × 觀光旅遊 3D 六角浮島地圖</title>
+  <link rel="stylesheet" href="./ui.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-theme="day">
+  <div id="app">
+    <main id="stage" aria-label="互動式 3D 航空與觀光旅遊六角浮島場景">
+      <canvas id="webgl-canvas" aria-label="3D 航空與旅遊產業浮島畫布"></canvas>
+      <div id="labels" aria-hidden="false"></div>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-pill">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span id="loading-text">正在起飛・建構航空與觀光旅遊 3D 浮島群…</span>
+        </div>
+      </div>
+
+      <!-- Top-left Brand Banner & Floating Pill Toolbar -->
+      <header class="hud-top-left">
+        <div class="brand-card">
+          <div class="brand-wordmark">AERO &amp;<br />TRAVEL.</div>
+          <div class="brand-meta">
+            <div class="brand-title">航空 × 觀光旅遊 3D 浮島</div>
+            <div class="brand-sub">AVIATION &amp; TOURISM ECOSYSTEM 3D</div>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="pill-group" role="group" aria-label="日夜時段切換">
+            <button class="pill-btn" data-time="dawn" title="清晨 06:00">
+              <span class="icon">🌅</span><span>清晨</span>
+            </button>
+            <button class="pill-btn active" data-time="day" title="白天 12:00">
+              <span class="icon">☀️</span><span>白天</span>
+            </button>
+            <button class="pill-btn" data-time="dusk" title="黃昏 18:00">
+              <span class="icon">🌇</span><span>黃昏</span>
+            </button>
+            <button class="pill-btn" data-time="night" title="夜晚 21:00">
+              <span class="icon">🌙</span><span>夜晚</span>
+            </button>
+          </div>
+
+          <div class="pill-group" role="group" aria-label="圖層與模式控制">
+            <button class="pill-btn active" id="btn-labels" title="顯示/隱藏浮島名牌">
+              <span class="icon">🏷️</span><span>名牌</span>
+            </button>
+            <button class="pill-btn active" id="btn-couriers" title="顯示/隱藏旅人與機組人物">
+              <span class="icon">🧳</span><span>旅人</span>
+            </button>
+            <button class="pill-btn active" id="btn-flows" title="顯示/隱藏產業鏈弧線">
+              <span class="icon">🔗</span><span>航線</span>
+            </button>
+            <button class="pill-btn" id="btn-pause" title="暫停/繼續模擬">
+              <span class="icon">⏸</span><span>暫停</span>
+            </button>
+            <button class="pill-btn" id="btn-aerial" title="切換鳥瞰全景視角">
+              <span class="icon">🦅</span><span>鳥瞰</span>
+            </button>
+            <button class="pill-btn" id="btn-log" title="開啟/關閉航旅調度日誌">
+              <span class="icon">📋</span><span>日誌</span>
+            </button>
+            <button class="pill-btn" id="btn-bgm" title="播放/暫停柔和背景配樂">
+              <span class="icon">🎵</span><span>配樂</span>
+            </button>
+            <button class="pill-btn" id="btn-voice" title="切換點選浮島時的中文語音導覽">
+              <span class="icon">🔊</span><span>語音</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top-right Quick Actions -->
+      <div class="hud-top-right">
+        <button class="quick-btn" id="btn-overview" title="回到全景視角 (Esc)">
+          <span>↗</span><span>全景</span>
+        </button>
+      </div>
+
+      <!-- Bottom-center West-to-East Aviation -> Tourism Legend -->
+      <div class="tier-legend" aria-label="航空與旅遊上下游空間圖例">
+        <span class="legend-item"><span class="legend-dot" style="background:#3b69b8"></span>西岸・航太製造／燃油 MRO</span>
+        <span class="legend-arrow">➔</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#0284c7"></span>中央・航空運輸／機場樞紐</span>
+        <span class="legend-arrow">➔</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#db6a41"></span>東岸・旅行社／郵輪 OTA</span>
+        <span class="legend-arrow">➔</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span>最東・五星飯店／主題樂園</span>
+      </div>
+
+      <!-- Left Floating Detail Drawer -->
+      <article id="detail-card" class="detail-card hidden" aria-live="polite" inert>
+        <div class="detail-header">
+          <div>
+            <div class="detail-eyebrow" id="detail-eyebrow">AERO 01</div>
+            <h2 class="detail-title" id="detail-title">長榮航空</h2>
+            <p class="detail-subtitle" id="detail-subtitle">2618.TW</p>
+          </div>
+          <button class="close-btn" id="btn-close-detail" aria-label="關閉詳情">✕</button>
+        </div>
+        <div class="detail-metrics" id="detail-metrics"></div>
+        <div class="detail-voice-bar" id="detail-voice-bar">
+          <button type="button" class="voice-play-btn" id="btn-speak-now">🔊 播放語音導覽</button>
+          <span class="voice-status" id="voice-status-text">瀏覽器內建台灣中文導覽</span>
+        </div>
+        <p class="detail-summary" id="detail-summary"></p>
+        <div class="detail-transit" id="detail-transit"></div>
+        <div class="detail-section">
+          <div class="section-label" id="detail-items-label">核心競爭力與營收引擎</div>
+          <ul class="detail-items" id="detail-items"></ul>
+        </div>
+        <div class="detail-section" id="detail-links-section">
+          <div class="section-label" id="detail-links-label">串聯上下游航旅產業鏈</div>
+          <div class="chip-list" id="detail-chips"></div>
+        </div>
+      </article>
+
+      <!-- Floating Aviation & Tourism Log Panel -->
+      <aside id="city-log" class="city-log hidden" aria-label="航空與旅遊動態日誌" inert>
+        <div class="log-header">
+          <div>
+            <span class="log-eyebrow">FLIGHT &amp; TOUR LOG</span>
+            <span class="log-title">航旅產業鏈即時動態</span>
+          </div>
+          <button class="close-btn" id="btn-close-log" aria-label="關閉日誌">✕</button>
+        </div>
+        <ul class="log-list" id="log-list"></ul>
+      </aside>
+    </main>
+
+    <!-- Right Aviation & Tourism Stock Index Sidebar -->
+    <aside class="sidebar" aria-label="全球與台灣航空與觀光旅遊產業索引">
+      <div class="sidebar-top">
+        <div class="sidebar-eyebrow">AVIATION × TOURISM INDEX</div>
+        <h1 class="sidebar-heading">把天空與假期，連起來。</h1>
+        <p class="sidebar-desc">
+          20 座航太航空 × 旅遊飯店浮島 / 18 條產業鏈動脈<br />
+          西岸波音空巴／漢翔 ➔ 航空四雄 ➔ 旅行社郵輪 ➔ 飯店樂園。
+        </p>
+
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="搜尋股號 (如 2618 / 6757 / 2731 / RCL)…"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="cat-filter-row" role="group" aria-label="產業鏈層級分類篩選">
+          <button type="button" class="cat-pill active" data-cat="all">全部</button>
+          <button type="button" class="cat-pill" data-cat="航太製造">航太製造</button>
+          <button type="button" class="cat-pill" data-cat="航空運輸">航空運輸</button>
+          <button type="button" class="cat-pill" data-cat="旅遊通路">旅遊通路</button>
+          <button type="button" class="cat-pill" data-cat="飯店樂園">飯店樂園</button>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-tab="islands" role="tab" aria-selected="true">
+            航旅浮島 <span class="tab-count" id="count-islands">20</span>
+          </button>
+          <button class="tab-btn" data-tab="flows" role="tab" aria-selected="false">
+            產業鏈航線 <span class="tab-count" id="count-flows">18</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-list" id="sidebar-list"></div>
+    </aside>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
