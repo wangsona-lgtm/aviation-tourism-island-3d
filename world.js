@@ -572,6 +572,79 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         break;
       }
 
+      case 'cargo_hub': {
+        // 航空貨運與 AI 空運專島：冷鏈科技倉 ＋ AI 伺服器溫控貨櫃 ＋ 全貨機
+        const depot = new THREE.Mesh(new RoundedBoxGeometry(1.36, 0.78, 0.76, 2, 0.04), white);
+        depot.position.set(0, 0.61, -0.34);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.12, 0.80), accent);
+        roof.position.set(0, 1.04, -0.34);
+        addWindowBands(grp, 1.36, 0.76, 0.56, 1, 0.2, 0, -0.34, true);
+        // 堆疊 AI 伺服器溫控航空貨櫃 (ULD)
+        const uldColors = ['#0ea5e9', '#f59e0b', '#10b981'];
+        [[-0.66, 0.34, 0.18], [-0.40, 0.34, 0.18], [-0.53, 0.54, 0.18]].forEach(([ux, uy, uz], k) => {
+          const box = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.20, 0.24, 1, 0.02), stdMat(uldColors[k]));
+          box.position.set(ux, uy, uz);
+          grp.add(box);
+        });
+        const freighter = makeMiniJet(
+          { fuselage: '#e0f2fe', belly: '#0f766e', wing: '#0d9488', stripe: '#f59e0b', tail: '#0f766e', engine: '#0f172a' },
+          0.98
+        );
+        freighter.position.set(0.18, 0.44, 0.54);
+        grp.add(depot, roof, freighter);
+        break;
+      }
+
+      case 'hsr_station': {
+        // 台灣高鐵與地面聯運：弧形玻璃高鐵車站 ＋ 經典白橘 700T 列車
+        const trackBed = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.08, 0.46), stoneMat);
+        trackBed.position.set(0, 0.26, 0.46);
+        const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 1.32, 16, 1, false, 0, Math.PI), matGlass);
+        canopy.rotation.z = Math.PI / 2;
+        canopy.position.set(0, 0.40, -0.26);
+        const archTrim = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.10, 0.86), accent);
+        archTrim.position.set(0, 0.34, -0.26);
+        // 台灣高鐵白橘黑流線列車
+        const train = new THREE.Mesh(new RoundedBoxGeometry(1.38, 0.26, 0.28, 2, 0.08), white);
+        train.position.set(0, 0.43, 0.46);
+        const noseL = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.24, 10), white);
+        noseL.rotation.z = Math.PI / 2;
+        noseL.position.set(-0.78, 0.41, 0.46);
+        const noseR = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.24, 10), white);
+        noseR.rotation.z = -Math.PI / 2;
+        noseR.position.set(0.78, 0.41, 0.46);
+        const oStripe = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.065, 0.295), stdMat('#f97316'));
+        oStripe.position.set(0, 0.38, 0.46);
+        const bStripe = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.075, 0.295), dark);
+        bStripe.position.set(0, 0.46, 0.46);
+        grp.add(trackBed, canopy, archTrim, train, noseL, noseR, oStripe, bStripe);
+        break;
+      }
+
+      case 'policy_monument': {
+        // 台灣觀光總體與入境政策：觀光署推廣館 ＋ 2025 出入境逆差立體柱狀圖地標
+        const baseDeck = new THREE.Mesh(new RoundedBoxGeometry(1.44, 0.22, 1.04, 2, 0.04), cream);
+        baseDeck.position.set(0, 0.33, 0);
+        const pavilion = new THREE.Mesh(new RoundedBoxGeometry(1.28, 0.56, 0.56, 2, 0.04), white);
+        pavilion.position.set(0, 0.68, -0.32);
+        const pRoof = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.10, 0.60), accent);
+        pRoof.position.set(0, 1.00, -0.32);
+        addWindowBands(grp, 1.28, 0.56, 0.62, 1, 0.2, 0, -0.32, false);
+        // 立體 3D 觀光逆差柱狀圖：來台 857 萬 (藍) vs 2030 目標 1,000 萬 (金) vs 出國 1,894 萬 (紅)
+        const barIn = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.64, 0.28, 1, 0.03), stdMat('#0284c7'));
+        barIn.position.set(-0.42, 0.74, 0.34);
+        const barGoal = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.80, 0.28, 1, 0.03), gold);
+        barGoal.position.set(0, 0.82, 0.34);
+        const barOut = new THREE.Mesh(new RoundedBoxGeometry(0.28, 1.38, 0.28, 1, 0.03), stdMat('#e11d48'));
+        barOut.position.set(0.42, 1.11, 0.34);
+        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), matWinWarm);
+        orb.position.set(0, 1.46, -0.32);
+        orb.userData.noShadow = true;
+        rotatingProps.push({ obj: orb, axis: 'y', speed: 1.2 });
+        grp.add(baseDeck, pavilion, pRoof, barIn, barGoal, barOut, orb);
+        break;
+      }
+
       default: {
         // 免稅零售與觀光餐飲商城
         const mall = new THREE.Mesh(new RoundedBoxGeometry(1.38, 1.02, 0.96, 2, 0.05), cream);

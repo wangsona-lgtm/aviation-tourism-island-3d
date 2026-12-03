@@ -74,6 +74,9 @@
             <button class="pill-btn" id="btn-log" title="開啟/關閉航旅調度日誌">
               <span class="icon">📋</span><span>日誌</span>
             </button>
+            <button class="pill-btn" id="btn-macro" title="檢視 2025 台灣觀光逆差總體數據與實證文獻">
+              <span class="icon">📊</span><span>總體數據</span>
+            </button>
             <button class="pill-btn" id="btn-bgm" title="播放/暫停柔和背景配樂">
               <span class="icon">🎵</span><span>配樂</span>
             </button>
@@ -123,11 +126,31 @@
           <div class="section-label" id="detail-items-label">核心競爭力與營收引擎</div>
           <ul class="detail-items" id="detail-items"></ul>
         </div>
+        <div class="detail-section" id="detail-risks-section">
+          <div class="section-label">⚠️ 關鍵風險與壓力因子</div>
+          <ul class="detail-risks" id="detail-risks"></ul>
+        </div>
+        <div class="detail-section" id="detail-citations-section">
+          <div class="section-label">📚 實證研究與學理參考</div>
+          <ul class="detail-citations" id="detail-citations"></ul>
+        </div>
         <div class="detail-section" id="detail-links-section">
           <div class="section-label" id="detail-links-label">串聯上下游航旅產業鏈</div>
           <div class="chip-list" id="detail-chips"></div>
         </div>
       </article>
+
+      <!-- Floating 2025 Taiwan Tourism Macro & Academic Literature Panel -->
+      <aside id="macro-panel" class="macro-panel hidden" aria-label="2025 台灣觀光總體數據與學術文獻面板" inert>
+        <div class="detail-header">
+          <div>
+            <div class="detail-eyebrow">MACRO DATA &amp; EMPIRICAL LITERATURE · 2025</div>
+            <h2 class="detail-title" id="macro-title">出境旺、入境弱：台灣觀光逆差與實證基礎</h2>
+          </div>
+          <button class="close-btn" id="btn-close-macro" aria-label="關閉總體數據面板">✕</button>
+        </div>
+        <div id="macro-body"></div>
+      </aside>
 
       <!-- Floating Aviation & Tourism Log Panel -->
       <aside id="city-log" class="city-log hidden" aria-label="航空與旅遊動態日誌" inert>
@@ -148,8 +171,8 @@
         <div class="sidebar-eyebrow">AVIATION × TOURISM INDEX</div>
         <h1 class="sidebar-heading">把天空與假期，連起來。</h1>
         <p class="sidebar-desc">
-          20 座航太航空 × 旅遊飯店浮島 / 18 條產業鏈動脈<br />
-          西岸波音空巴／漢翔 ➔ 航空四雄 ➔ 旅行社郵輪 ➔ 飯店樂園。
+          23 座航太航空 × 貨運高鐵 × 旅遊飯店浮島 / 22 條動脈<br />
+          含 2025 觀光逆差、每島風險維度與航空經濟實證文獻。
         </p>
 
         <div class="search-wrap">
@@ -157,7 +180,7 @@
             type="search"
             id="search-input"
             class="search-input"
-            placeholder="搜尋股號 (如 2618 / 6757 / 2731 / RCL)…"
+            placeholder="搜尋股號/關鍵字 (2618 / 2633 / SAF / 逆差)…"
             autocomplete="off"
           />
         </div>
@@ -172,10 +195,10 @@
 
         <div class="tab-bar" role="tablist">
           <button class="tab-btn active" data-tab="islands" role="tab" aria-selected="true">
-            航旅浮島 <span class="tab-count" id="count-islands">20</span>
+            航旅浮島 <span class="tab-count" id="count-islands">23</span>
           </button>
           <button class="tab-btn" data-tab="flows" role="tab" aria-selected="false">
-            產業鏈航線 <span class="tab-count" id="count-flows">18</span>
+            產業鏈航線 <span class="tab-count" id="count-flows">22</span>
           </button>
         </div>
       </div>

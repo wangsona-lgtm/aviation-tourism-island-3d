@@ -37,7 +37,11 @@ const TRAVELER_STYLES = {
   A15: { hatType: 'sunhat', shirtColor: '#c95c78', hatColor: '#f3d89b', pantsColor: '#4a4340', hairColor: '#51372c' },
   A16: { hatType: 'sprout', shirtColor: '#d45a7a', hatColor: '#fcea8b', pantsColor: '#5c4d3c', hairColor: '#4a352c' },
   A17: { hatType: 'cap', shirtColor: '#7c5cbf', hatColor: '#fcea8b', pantsColor: '#394657', hairColor: '#2d2320' },
-  A18: { hatType: 'chef', shirtColor: '#b96d40', hatColor: '#fffaf2', pantsColor: '#4e423b', hairColor: '#3f2e26' }
+  A18: { hatType: 'chef', shirtColor: '#b96d40', hatColor: '#fffaf2', pantsColor: '#4e423b', hairColor: '#3f2e26' },
+  A19: { hatType: 'cap', shirtColor: '#0f766e', hatColor: '#fcea8b', pantsColor: '#2f4554', hairColor: '#2d2320' },
+  A20: { hatType: 'baseball', shirtColor: '#ea580c', hatColor: '#fffaf2', pantsColor: '#373b4a', hairColor: '#322520' },
+  A21: { hatType: 'sunhat', shirtColor: '#f97316', hatColor: '#f3d89b', pantsColor: '#394252', hairColor: '#423027' },
+  A22: { hatType: 'beret', shirtColor: '#e11d48', hatColor: '#fffaf2', pantsColor: '#3c3947', hairColor: '#2f2420' }
 };
 
 function buildPromenadeWalkCurve(pathIds, islandCenters) {

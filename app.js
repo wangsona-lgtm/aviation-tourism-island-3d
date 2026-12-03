@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { FLOWS, ISLANDS } from './data.js';
+import { FLOWS, ISLANDS, MACRO_DATA } from './data.js';
 import { createEnvironment } from './environment.js';
 import { axialToWorld, createWorld } from './world.js';
 import { createSimulation } from './simulation.js';
@@ -36,16 +36,16 @@ labelsEl.appendChild(labelRenderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.2, 320);
 const OVERVIEW_DIR = new THREE.Vector3(0.02, 0.68, 0.74).normalize();
-const OVERVIEW_TARGET = new THREE.Vector3(1.6, 0.2, 2.5);
+const OVERVIEW_TARGET = new THREE.Vector3(1.6, 0.2, 3.0);
 
 function getOverviewPos() {
-  const dist = Math.min(68, Math.max(32, 40.5 / Math.max(0.55, camera.aspect)));
+  const dist = Math.min(72, Math.max(34, 43.0 / Math.max(0.55, camera.aspect)));
   return OVERVIEW_TARGET.clone().addScaledVector(OVERVIEW_DIR, dist);
 }
 
 const AERIAL_CAM = {
-  pos: new THREE.Vector3(1.6, 38.0, 5.2),
-  target: new THREE.Vector3(1.6, 0.1, 2.5)
+  pos: new THREE.Vector3(1.6, 41.0, 5.8),
+  target: new THREE.Vector3(1.6, 0.1, 3.0)
 };
 
 const controls = new OrbitControls(camera, canvasEl);
@@ -134,7 +134,15 @@ const countFlowsEl = document.getElementById('count-flows');
 const detailCardEl = document.getElementById('detail-card');
 const detailMetricsEl = document.getElementById('detail-metrics');
 const detailTransitEl = document.getElementById('detail-transit');
+const detailRisksSectionEl = document.getElementById('detail-risks-section');
+const detailRisksEl = document.getElementById('detail-risks');
+const detailCitationsSectionEl = document.getElementById('detail-citations-section');
+const detailCitationsEl = document.getElementById('detail-citations');
+const macroPanelEl = document.getElementById('macro-panel');
+const macroBodyEl = document.getElementById('macro-body');
+const btnMacro = document.getElementById('btn-macro');
 const cityLogEl = document.getElementById('city-log');
+let showMacro = false;
 const btnAerial = document.getElementById('btn-aerial');
 const btnLog = document.getElementById('btn-log');
 const btnLabels = document.getElementById('btn-labels');
@@ -166,7 +174,10 @@ function updateVoiceUI(state) {
 
 function buildIslandNarration(isl) {
   const highlights = isl.items.map((it) => `${it.title}，${it.desc}`).join(' ');
-  return `${isl.category}，${isl.name}，代號 ${isl.ticker}。${isl.summary} 核心亮點包含：${highlights}`;
+  const riskText = (isl.risks || []).length
+    ? `主要風險包含：${isl.risks.map((r) => `${r.tag}，${r.desc}`).join(' ')}`
+    : '';
+  return `${isl.category}，${isl.name}，代號 ${isl.ticker}。${isl.summary} 核心亮點包含：${highlights} ${riskText}`;
 }
 
 function buildFlowNarration(flow, fromIsl, toIsl) {
@@ -234,6 +245,12 @@ function renderSidebar() {
           it.title.toLowerCase().includes(q) ||
           it.tag.toLowerCase().includes(q) ||
           it.desc.toLowerCase().includes(q)
+      ) ||
+      (isl.risks || []).some(
+        (rk) => rk.tag.toLowerCase().includes(q) || rk.desc.toLowerCase().includes(q)
+      ) ||
+      (isl.citations || []).some(
+        (ct) => ct.cite.toLowerCase().includes(q) || ct.note.toLowerCase().includes(q)
       )
     );
   });
@@ -314,7 +331,134 @@ function updateLabelHighlight() {
   }
 }
 
+function renderMacroPanel() {
+  if (!macroBodyEl) return;
+  const kpiHtml = MACRO_DATA.kpis
+    .map(
+      (k) => `
+      <div class="macro-kpi ${k.tone === 'danger' ? 'danger' : ''}">
+        <div class="macro-kpi-label">${k.label}</div>
+        <div class="macro-kpi-value">${k.value}</div>
+        <div class="macro-kpi-sub">${k.sub}</div>
+      </div>
+    `
+    )
+    .join('');
+
+  const causesHtml = MACRO_DATA.causes
+    .map(
+      (c) => `
+      <div class="detail-item">
+        <div class="detail-item-head"><span>${c.title}</span></div>
+        <div class="detail-item-desc">${c.desc}</div>
+      </div>
+    `
+    )
+    .join('');
+
+  const safHtml = MACRO_DATA.safSchedule
+    .map(
+      (s) => `
+      <div class="saf-step" title="${s.note}">
+        <div class="saf-step-year">${s.year}</div>
+        <div class="saf-step-pct">${s.pct}</div>
+        <div class="saf-step-note">${s.note}</div>
+      </div>
+    `
+    )
+    .join('');
+
+  const litHtml = MACRO_DATA.coreLiterature
+    .map(
+      (l) => `
+      <li class="cite-item">
+        <div class="cite-ref">${l.topic}｜${l.refs}</div>
+        <div class="cite-note">${l.finding}</div>
+      </li>
+    `
+    )
+    .join('');
+
+  macroBodyEl.innerHTML = `
+    <div class="macro-kpi-grid">${kpiHtml}</div>
+
+    <div class="deficit-bars" aria-label="2025 出入境人次與 2019 比較">
+      <div class="deficit-bar-row">
+        <span class="deficit-bar-label">2025 來台旅客</span>
+        <div class="deficit-bar-track"><div class="deficit-bar-fill" style="width:45%; background:#0284c7"></div></div>
+        <span class="deficit-bar-val">857 萬</span>
+      </div>
+      <div class="deficit-bar-row">
+        <span class="deficit-bar-label">2030 政策目標</span>
+        <div class="deficit-bar-track"><div class="deficit-bar-fill" style="width:53%; background:#d99a2b"></div></div>
+        <span class="deficit-bar-val">1,000 萬</span>
+      </div>
+      <div class="deficit-bar-row">
+        <span class="deficit-bar-label">2019 疫前水準</span>
+        <div class="deficit-bar-track"><div class="deficit-bar-fill" style="width:62.5%; background:#64748b"></div></div>
+        <span class="deficit-bar-val">1,184 萬</span>
+      </div>
+      <div class="deficit-bar-row">
+        <span class="deficit-bar-label">2025 國人出國</span>
+        <div class="deficit-bar-track"><div class="deficit-bar-fill" style="width:100%; background:#e11d48"></div></div>
+        <span class="deficit-bar-val">1,894 萬</span>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="section-label">觀光署逆差四大歸因（對應 Song &amp; Li 2008 觀光需求模型）</div>
+      <div class="macro-subgrid">${causesHtml}</div>
+    </div>
+
+    <div class="detail-section">
+      <div class="section-label">歐盟 ReFuelEU SAF 強制添加時程（Regulation (EU) 2023/2405）</div>
+      <div class="saf-timeline">${safHtml}</div>
+    </div>
+
+    <div class="detail-section">
+      <div class="section-label">📚 航空與觀光經濟核心實證文獻總覽</div>
+      <ul class="detail-citations">${litHtml}</ul>
+    </div>
+
+    <div class="detail-section" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span style="font-size:11.5px; color:var(--muted);">想在 3D 地圖查看觀光逆差柱狀圖？</span>
+      <button type="button" class="flow-chip" id="btn-fly-policy"><span class="chip-dot" style="background:#e11d48"></span><span>飛往 23 台灣觀光總體與入境政策島 ↗</span></button>
+    </div>
+
+    <p class="macro-disclaimer">${MACRO_DATA.disclaimer}</p>
+  `;
+
+  const flyBtn = document.getElementById('btn-fly-policy');
+  if (flyBtn) {
+    flyBtn.addEventListener('click', () => {
+      setMacroVisibility(false);
+      selectIsland('taiwan_inbound_policy');
+    });
+  }
+}
+
+function setMacroVisibility(visible) {
+  showMacro = visible;
+  if (btnMacro) btnMacro.classList.toggle('active', visible);
+  if (macroPanelEl) {
+    macroPanelEl.classList.toggle('hidden', !visible);
+    macroPanelEl.inert = !visible;
+  }
+  if (visible) {
+    closeDetailDrawer();
+    renderMacroPanel();
+  }
+}
+
 function openDetailDrawer() {
+  if (showMacro) {
+    showMacro = false;
+    if (btnMacro) btnMacro.classList.remove('active');
+    if (macroPanelEl) {
+      macroPanelEl.classList.add('hidden');
+      macroPanelEl.inert = true;
+    }
+  }
   detailCardEl.classList.remove('hidden');
   detailCardEl.inert = false;
 }
@@ -372,6 +516,36 @@ function selectIsland(id) {
     `
     )
     .join('');
+
+  if (detailRisksSectionEl && detailRisksEl) {
+    const risks = isl.risks || [];
+    detailRisksSectionEl.style.display = risks.length ? 'block' : 'none';
+    detailRisksEl.innerHTML = risks
+      .map(
+        (rk) => `
+        <li class="risk-item">
+          <div class="risk-tag">▲ ${rk.tag}</div>
+          <div class="risk-desc">${rk.desc}</div>
+        </li>
+      `
+      )
+      .join('');
+  }
+
+  if (detailCitationsSectionEl && detailCitationsEl) {
+    const cits = isl.citations || [];
+    detailCitationsSectionEl.style.display = cits.length ? 'block' : 'none';
+    detailCitationsEl.innerHTML = cits
+      .map(
+        (ct) => `
+        <li class="cite-item">
+          <div class="cite-ref">${ct.cite}</div>
+          <div class="cite-note">${ct.note}</div>
+        </li>
+      `
+      )
+      .join('');
+  }
 
   const relatedFlows = FLOWS.filter((f) => f.from === id || f.to === id);
   const chipsEl = document.getElementById('detail-chips');
@@ -440,6 +614,8 @@ function selectFlow(flowId) {
       <div class="detail-item-desc">由「${fromIsl.name}」經跨海浮島橋樑串聯至「${toIsl.name}」，呈現航空與觀光旅遊產業的完整價值鏈。</div>
     </li>
   `;
+  if (detailRisksSectionEl) detailRisksSectionEl.style.display = 'none';
+  if (detailCitationsSectionEl) detailCitationsSectionEl.style.display = 'none';
 
   document.getElementById('detail-links-label').textContent = '飛往上下游連結浮島';
   const chipsEl = document.getElementById('detail-chips');
@@ -468,6 +644,7 @@ function selectFlow(flowId) {
 function resetOverview() {
   isAerial = false;
   btnAerial.classList.remove('active');
+  setMacroVisibility(false);
   closeDetailDrawer();
   flyCameraTo(getOverviewPos(), OVERVIEW_TARGET);
 }
@@ -521,6 +698,9 @@ function setLogVisibility(visible) {
 }
 
 btnLog.addEventListener('click', () => setLogVisibility(!showLog));
+if (btnMacro) btnMacro.addEventListener('click', () => setMacroVisibility(!showMacro));
+const btnCloseMacro = document.getElementById('btn-close-macro');
+if (btnCloseMacro) btnCloseMacro.addEventListener('click', () => setMacroVisibility(false));
 
 btnBgm.addEventListener('click', async () => {
   const on = await audio.toggleBgm();
