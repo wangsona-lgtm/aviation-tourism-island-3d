@@ -74,8 +74,8 @@
             <button class="pill-btn" id="btn-log" title="開啟/關閉航旅調度日誌">
               <span class="icon">📋</span><span>日誌</span>
             </button>
-            <button class="pill-btn" id="btn-macro" title="檢視 2025 台灣觀光逆差總體數據與實證文獻">
-              <span class="icon">📊</span><span>總體數據</span>
+            <button class="pill-btn" id="btn-macro" title="檢視全產業財報營收／EPS 總表與 2025 觀光逆差總體數據">
+              <span class="icon">💹</span><span>財報總體</span>
             </button>
             <button class="pill-btn" id="btn-bgm" title="播放/暫停柔和背景配樂">
               <span class="icon">🎵</span><span>配樂</span>
@@ -122,6 +122,10 @@
         </div>
         <p class="detail-summary" id="detail-summary"></p>
         <div class="detail-transit" id="detail-transit"></div>
+        <div class="detail-section" id="detail-financials-section">
+          <div class="section-label">💹 財報營收・EPS 與資料來源</div>
+          <div class="fin-list" id="detail-financials"></div>
+        </div>
         <div class="detail-section">
           <div class="section-label" id="detail-items-label">核心競爭力與營收引擎</div>
           <ul class="detail-items" id="detail-items"></ul>
@@ -140,14 +144,18 @@
         </div>
       </article>
 
-      <!-- Floating 2025 Taiwan Tourism Macro & Academic Literature Panel -->
-      <aside id="macro-panel" class="macro-panel hidden" aria-label="2025 台灣觀光總體數據與學術文獻面板" inert>
+      <!-- Floating Financials Scoreboard & 2025 Taiwan Tourism Macro Panel -->
+      <aside id="macro-panel" class="macro-panel hidden" aria-label="全產業財報營收 EPS 總表與 2025 觀光總體數據面板" inert>
         <div class="detail-header">
           <div>
-            <div class="detail-eyebrow">MACRO DATA &amp; EMPIRICAL LITERATURE · 2025</div>
-            <h2 class="detail-title" id="macro-title">出境旺、入境弱：台灣觀光逆差與實證基礎</h2>
+            <div class="detail-eyebrow">FINANCIALS (REV / EPS / SOURCE) &amp; 2025 MACRO</div>
+            <h2 class="detail-title" id="macro-title">全產業財報總表 × 2025 觀光逆差</h2>
           </div>
-          <button class="close-btn" id="btn-close-macro" aria-label="關閉總體數據面板">✕</button>
+          <button class="close-btn" id="btn-close-macro" aria-label="關閉財報與總體數據面板">✕</button>
+        </div>
+        <div class="macro-tab-bar" role="tablist">
+          <button type="button" class="macro-tab active" data-macro-tab="financials">💹 全產業財報總表 (營收／EPS／來源)</button>
+          <button type="button" class="macro-tab" data-macro-tab="macro">📊 2025 觀光逆差與實證文獻</button>
         </div>
         <div id="macro-body"></div>
       </aside>

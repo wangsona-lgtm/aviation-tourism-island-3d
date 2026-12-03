@@ -134,6 +134,8 @@ const countFlowsEl = document.getElementById('count-flows');
 const detailCardEl = document.getElementById('detail-card');
 const detailMetricsEl = document.getElementById('detail-metrics');
 const detailTransitEl = document.getElementById('detail-transit');
+const detailFinancialsSectionEl = document.getElementById('detail-financials-section');
+const detailFinancialsEl = document.getElementById('detail-financials');
 const detailRisksSectionEl = document.getElementById('detail-risks-section');
 const detailRisksEl = document.getElementById('detail-risks');
 const detailCitationsSectionEl = document.getElementById('detail-citations-section');
@@ -143,6 +145,8 @@ const macroBodyEl = document.getElementById('macro-body');
 const btnMacro = document.getElementById('btn-macro');
 const cityLogEl = document.getElementById('city-log');
 let showMacro = false;
+let activeMacroTab = 'financials';
+let activeFinCat = 'all';
 const btnAerial = document.getElementById('btn-aerial');
 const btnLog = document.getElementById('btn-log');
 const btnLabels = document.getElementById('btn-labels');
@@ -173,11 +177,14 @@ function updateVoiceUI(state) {
 }
 
 function buildIslandNarration(isl) {
+  const finText = (isl.financials || []).length
+    ? `最新財報：${isl.financials.map((f) => `${f.company} ${f.period}營收 ${f.revenue}，EPS ${f.eps}`).join('；')}。`
+    : '';
   const highlights = isl.items.map((it) => `${it.title}，${it.desc}`).join(' ');
   const riskText = (isl.risks || []).length
     ? `主要風險包含：${isl.risks.map((r) => `${r.tag}，${r.desc}`).join(' ')}`
     : '';
-  return `${isl.category}，${isl.name}，代號 ${isl.ticker}。${isl.summary} 核心亮點包含：${highlights} ${riskText}`;
+  return `${isl.category}，${isl.name}，代號 ${isl.ticker}。${finText}${isl.summary} 核心亮點包含：${highlights} ${riskText}`;
 }
 
 function buildFlowNarration(flow, fromIsl, toIsl) {
@@ -251,6 +258,14 @@ function renderSidebar() {
       ) ||
       (isl.citations || []).some(
         (ct) => ct.cite.toLowerCase().includes(q) || ct.note.toLowerCase().includes(q)
+      ) ||
+      (isl.financials || []).some(
+        (fn) =>
+          fn.company.toLowerCase().includes(q) ||
+          fn.code.toLowerCase().includes(q) ||
+          fn.revenue.toLowerCase().includes(q) ||
+          fn.eps.toLowerCase().includes(q) ||
+          fn.source.toLowerCase().includes(q)
       )
     );
   });
@@ -331,8 +346,92 @@ function updateLabelHighlight() {
   }
 }
 
+function epsToneClass(epsStr) {
+  if (!epsStr) return '';
+  if (epsStr.includes('-') || epsStr.includes('逆差')) return 'neg';
+  if (epsStr.includes('非公開')) return '';
+  return 'pos';
+}
+
 function renderMacroPanel() {
   if (!macroBodyEl) return;
+
+  document.querySelectorAll('.macro-tab').forEach((b) => {
+    b.classList.toggle('active', b.dataset.macroTab === activeMacroTab);
+  });
+
+  if (activeMacroTab === 'financials') {
+    const cats = ['all', '航太製造', '航空運輸', '旅遊通路', '飯店樂園'];
+    const filterHtml = cats
+      .map(
+        (c) =>
+          `<button type="button" class="cat-pill${activeFinCat === c ? ' active' : ''}" data-fin-cat="${c}">${c === 'all' ? '全部產業' : c}</button>`
+      )
+      .join('');
+
+    const rows = [];
+    ISLANDS.forEach((isl) => {
+      if (activeFinCat !== 'all' && isl.category !== activeFinCat) return;
+      (isl.financials || []).forEach((f) => {
+        rows.push({ islandId: isl.id, islandNum: isl.num, category: isl.category, ...f });
+      });
+    });
+
+    const trHtml = rows
+      .map(
+        (r) => `
+        <tr data-fly-island="${r.islandId}" title="點擊飛往 ${r.islandNum} ${r.company}">
+          <td>
+            <div style="font-weight:800; color:var(--ink);">${r.company}</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--muted);">${r.code} · ${r.period}</div>
+          </td>
+          <td style="font-family:var(--font-mono); font-weight:700; white-space:nowrap;">${r.revenue}</td>
+          <td>
+            <div class="fin-eps-badge ${epsToneClass(r.eps)}">${r.eps}</div>
+            <div style="font-size:10px; color:var(--muted); margin-top:2px;">${r.prev}</div>
+          </td>
+          <td style="font-family:var(--font-mono); font-size:10px; color:#0369a1;">${r.source}</td>
+        </tr>
+      `
+      )
+      .join('');
+
+    macroBodyEl.innerHTML = `
+      <div class="fin-filter-row" role="group" aria-label="財報產業分類篩選">${filterHtml}</div>
+      <div style="margin-top:8px; font-size:11px; color:var(--muted);">共收錄 <strong>${rows.length}</strong> 家代表企業與總體指標（點擊任一列即可飛往對應 3D 浮島）</div>
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <thead>
+            <tr>
+              <th>公司 / 代號</th>
+              <th>年度營收</th>
+              <th>年度 EPS / 前期對照</th>
+              <th>財報來源</th>
+            </tr>
+          </thead>
+          <tbody>${trHtml}</tbody>
+        </table>
+      </div>
+      <p class="macro-disclaimer">資料來源說明：台股數據採公開資訊觀測站（MOPS）各公司公告之 2025／2024 年度合併財報；美股／歐股採 SEC Form 10-K、Form 20-F 與公司 IFRS 年報（GAAP Diluted EPS 為主）；桃園機場公司為 100% 國營未上市公司故列營運統計。</p>
+    `;
+
+    macroBodyEl.querySelectorAll('[data-fin-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFinCat = btn.dataset.finCat;
+        renderMacroPanel();
+      });
+    });
+
+    macroBodyEl.querySelectorAll('[data-fly-island]').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        const targetId = tr.dataset.flyIsland;
+        setMacroVisibility(false);
+        selectIsland(targetId);
+      });
+    });
+    return;
+  }
+
   const kpiHtml = MACRO_DATA.kpis
     .map(
       (k) => `
@@ -499,6 +598,36 @@ function selectIsland(id) {
   document.getElementById('detail-summary').textContent = isl.summary;
   detailTransitEl.textContent = `✈️ 產業眉角：${isl.transit}`;
   detailTransitEl.style.display = 'block';
+
+  if (detailFinancialsSectionEl && detailFinancialsEl) {
+    const fins = isl.financials || [];
+    detailFinancialsSectionEl.style.display = fins.length ? 'block' : 'none';
+    detailFinancialsEl.innerHTML = fins
+      .map(
+        (f) => `
+        <div class="fin-card">
+          <div class="fin-card-head">
+            <div><span class="fin-company">${f.company}</span><span class="fin-code">${f.code}</span></div>
+            <span class="fin-period">${f.period}</span>
+          </div>
+          <div class="fin-metrics-row">
+            <div class="fin-stat">
+              <div class="fin-stat-lbl">年度營收</div>
+              <div class="fin-stat-val">${f.revenue}</div>
+            </div>
+            <div class="fin-stat">
+              <div class="fin-stat-lbl">每股盈餘 (EPS)</div>
+              <div class="fin-stat-val ${epsToneClass(f.eps)}">${f.eps}</div>
+            </div>
+          </div>
+          <div class="fin-meta-line">前期對照：${f.prev}</div>
+          <div class="fin-source">來源：${f.source}</div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
   document.getElementById('detail-items-label').textContent = '核心競爭力與營收引擎';
   document.getElementById('detail-links-label').textContent = '串聯上下游航旅產業鏈';
 
@@ -614,6 +743,7 @@ function selectFlow(flowId) {
       <div class="detail-item-desc">由「${fromIsl.name}」經跨海浮島橋樑串聯至「${toIsl.name}」，呈現航空與觀光旅遊產業的完整價值鏈。</div>
     </li>
   `;
+  if (detailFinancialsSectionEl) detailFinancialsSectionEl.style.display = 'none';
   if (detailRisksSectionEl) detailRisksSectionEl.style.display = 'none';
   if (detailCitationsSectionEl) detailCitationsSectionEl.style.display = 'none';
 
@@ -701,6 +831,12 @@ btnLog.addEventListener('click', () => setLogVisibility(!showLog));
 if (btnMacro) btnMacro.addEventListener('click', () => setMacroVisibility(!showMacro));
 const btnCloseMacro = document.getElementById('btn-close-macro');
 if (btnCloseMacro) btnCloseMacro.addEventListener('click', () => setMacroVisibility(false));
+document.querySelectorAll('.macro-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeMacroTab = btn.dataset.macroTab;
+    renderMacroPanel();
+  });
+});
 
 btnBgm.addEventListener('click', async () => {
   const on = await audio.toggleBgm();
